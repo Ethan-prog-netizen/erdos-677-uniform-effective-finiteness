@@ -1,0 +1,361 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\def\UrlBreaks{\do\/\do-\do_\do.\do\#\do\~}
+
+\definecolor{accentblue}{HTML}{1B365D}
+\definecolor{mutedgray}{HTML}{4A5568}
+
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+
+\title{\bfseries\color{accentblue} Uniform Effective Finiteness for Erd\H{o}s Problem \#677:\\[4pt]
+\large All Block Lengths $k \ge 7$, Both Parities, and Smooth Projective Models for $k \in \{7,8,9,10\}$}
+
+\author{Ethan Cheung Wang}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Erd\H{o}s Problem \#677 asks whether there exist integers $k \ge 2$ and $m \ge n + k$ such that
+\[
+  \lcm(m+1,\dots,m+k) = \lcm(n+1,\dots,n+k).
+\]
+Previous effective finiteness attacks on fixed block lengths $k$ encountered a sharp parity obstruction: auxiliary-polynomial and effective-Roth approaches broke down for even $k$ because the central greatest common divisor is bounded by a curve constant. In this paper we remove the parity obstruction completely by establishing a \emph{uniform unconditional geometric reduction} for every block length $k \ge 7$, both parities, every admissible ratio $A/B > 1$, and every prime-support graph.
+
+Specifically, by folding the centered block polynomial $F_k(T) = H_k(T^e)$ with $(e,d) = (1,k)$ for odd $k$ and $(e,d) = (2,k/2)$ for even $k$, we prove unconditionally that the projective plane model $A H_k(U) - B H_k(V) = 0$ has degree $d \ge 4$, is smooth at infinity, possesses at most $d-3$ ordinary affine nodes, is absolutely irreducible by B\'ezout's theorem, and has geometric genus $g \ge (d^2 - 5d + 8)/2 \ge 2$ (yielding unconditional finiteness for every $k \ge 7$ by Faltings's theorem). Moreover, for the four Zone~4 lengths $k \in \{7,8,9,10\}$, we prove unconditionally via modular irreducibility certificates modulo $p \in \{19,7,17,17\}$ and a finite-splitting-field Galois norm argument that every folded plane model is \emph{smooth} for all rational ratios $A/B > 1$ (covering all $103$ raw ratios and $98$ nonpower ratios).
+
+Combining this unconditional geometric reduction with the external December~2026 MIT Lean-verified effective Mordell theorems for plane curves yields the explicit effective ceiling
+\[
+  e \log(2m+k+1) \le (15d)^{2\cdot 10^9}(1+\eta_k) + (15d)^{4\cdot 10^{16}}, \qquad
+  \log m < 2(15k)^{4\cdot 10^{16}},
+\]
+where $\eta_k = 2k\log k$ (Theorem~\ref{thm:A}), and a sharper smooth-plane effective ceiling for $k \in \{7,8,9,10\}$ (Theorem~\ref{thm:B}). We also document the exact arithmetic mechanism behind the even-$k$ central-gcd obstruction and supply an independent verification suite combining SymPy, PARI/GP, and a zero-import Lean~4.14.0 module (\texttt{Erdos677TheoremsAB.lean}, 32 public theorems).
+\end{abstract}
+
+\section{Introduction}
+
+Let $k \ge 2$ be an integer and let $L(x,k) = \lcm(x+1,\dots,x+k)$. Erd\H{o}s Problem \#677 conjectures that no two disjoint blocks of $k$ consecutive positive integers have the same least common multiple; equivalently, there are no integers $m \ge n + k \ge k$ satisfying
+\begin{equation}\label{eq:677}
+  \lcm(m+1,\dots,m+k) = \lcm(n+1,\dots,n+k).
+\end{equation}
+Small block lengths $k \le 4$ and $k = 6$ have been verified in print and on EPAD (with length $k = 5$ under active review), and in the four-zone $(k,\beta)$ phase-plane program for Erd\H{o}s \#677 \cite{EPADsqe8z7,GitHubPhasePlane}, the remaining search space is organized by block length $k$ and logarithmic height. To prevent notational ambiguity across prior manuscripts, we fix the coordinate standardization
+\[
+  b = \frac{\log m}{\log k}, \qquad \beta = \frac{\log m}{k \log k}, \qquad b = k\beta,
+\]
+where the analytic ceiling separating the prime-density regime from the finite-height window sits at $b_{\mathrm{hi}} = 7.265986$.
+
+Prior work established effective finiteness for isolated odd lengths by constructing auxiliary polynomials or invoking effective Roth bounds. However, for even $k$, the symmetry $F_k(-T) = F_k(T)$ forces the central gcd $g = \gcd(2n+k+1,\, 2m+k+1)$ to satisfy $g^2 \mid (A-B)F_k(0) \neq 0$ (Proposition~\ref{prop:even-obstruction}), creating a structural barrier to central-gcd growth.
+
+The main contribution of this paper is an \emph{unconditional uniform geometric reduction across all $k \ge 7$ and both parities}, without assuming smoothness of the underlying plane curve. By Faltings's theorem, Lemmas~\ref{lem:crit}--\ref{lem:irred-genus} already yield unconditional (ineffective) finiteness for every $k \ge 7$ and both parities. Combining this reduction with the external December~2026 MIT Lean-verified effective Mordell theorems for singular and smooth plane curves \cite{MordellPlaneCurves,EffectiveMordellSharp} (which are external inputs not re-proved in this manuscript) gives:
+\begin{itemize}
+  \item \textbf{Theorem~\ref{thm:A} (Uniform Effective Finiteness, all $k \ge 7$):} Conditional on \cite{MordellPlaneCurves}, a single explicit bound $\log m < 2(15k)^{4\cdot 10^{16}}$ valid for every $k \ge 7$, both parities, every admissible ratio $A/B > 1$, and every prime-support graph.
+  \item \textbf{Theorem~\ref{thm:B} (Smooth Projective Models, $k \in \{7,8,9,10\}$):} Unconditional smoothness of the folded projective models for every rational $A/B > 1$ at $k = 7,8,9,10$, sharpening the effective exponent by a factor of $10$ across all $103$ raw ratios ($98$ nonpower ratios) conditional on \cite{EffectiveMordellSharp}.
+\end{itemize}
+
+This result does \emph{not} resolve Erd\H{o}s Problem \#677 in full: closing the finite gap between the computational search horizon and the effective ceiling remains the principal open problem. Rather, our geometric lemmas and Theorems~\ref{thm:A}--\ref{thm:B} dispose of the even-parity obstruction and isolate nonexistence below the effective ceiling as the sole remaining research frontier.
+
+\section{Centered Polynomials and Folded Plane Models}
+
+Assume $(n,m)$ is a solution to \eqref{eq:677} with $k \ge 7$ and $m \ge n + k \ge k$. Every prime $p > k$ divides at most one integer in each block of length $k$, so the $p$-adic valuations of $\prod_{j=1}^k(m+j)$ and $\lcm(m+1,\dots,m+k)$ coincide for all $p > k$. Dividing the product of each block by its least common multiple therefore leaves integers supported exclusively on primes $p \le k$:
+\[
+  \frac{\prod_{j=1}^k(m+j)}{\lcm(m+1,\dots,m+k)} \in \Z_{>0}, \qquad
+  \frac{\prod_{j=1}^k(n+j)}{\lcm(n+1,\dots,n+k)} \in \Z_{>0}.
+\]
+Eliminating common factors produces coprime positive integers $A, B \in \Z_{>0}$ supported on primes $p \le k$ such that
+\begin{equation}\label{eq:prod-ratio}
+  A \prod_{j=1}^k (n+j) = B \prod_{j=1}^k (m+j).
+\end{equation}
+Since $m \ge n + k > n$, we necessarily have $\prod_{j=1}^k(m+j) > \prod_{j=1}^k(n+j)$, hence $A > B$ and $A/B > 1$. Moreover, because the multiplicity of any prime $p \le k$ in $\prod_{j=1}^k(x+j) / \lcm(x+1,\dots,x+k)$ is bounded by $v_p(k!)$, both $A$ and $B$ divide $k!$ and satisfy $1 \le B < A \le k! < k^k$.
+
+To exploit the symmetry of a $k$-term consecutive product, introduce the centered integer coordinates
+\[
+  X = 2n + k + 1, \qquad Y = 2m + k + 1,
+\]
+and the centered monic polynomial
+\[
+  F_k(T) = \prod_{j=1}^k \bigl(T + 2j - k - 1\bigr) \in \Z[T].
+\]
+Multiplying \eqref{eq:prod-ratio} by $2^k$ gives $A F_k(X) = B F_k(Y)$. Define the folding exponent $e$ and folded degree $d$ by
+\[
+  (e, d) =
+  \begin{cases}
+    (1, k), & k \text{ odd}, \\
+    (2, k/2), & k \text{ even}.
+  \end{cases}
+\]
+Note that for all $k \ge 7$ we have $d \ge 4$ (with $d = 4$ attained at $k = 8$, $d = 5$ at $k = 10$, and $d \ge 6$ for all $k \ge 11$). Since $F_k(T)$ is odd when $k$ is odd and even when $k$ is even, we have the exact polynomial factorization $F_k(T) = H_k(T^e)$, where
+\[
+  H_k(U) =
+  \begin{cases}
+    U \displaystyle\prod_{j=1}^{(k-1)/2} \bigl(U^2 - 4j^2\bigr), & k \text{ odd}, \\[10pt]
+    \displaystyle\prod_{j=1}^{k/2} \bigl(U - (2j-1)^2\bigr), & k \text{ even}.
+  \end{cases}
+\]
+Setting $U = X^e$ and $V = Y^e$, every collision $(n,m)$ produces an integral (hence rational) point $(U,V) = (X^e, Y^e)$ on the affine plane curve
+\begin{equation}\label{eq:curve}
+  C_{k,A,B} : A H_k(U) - B H_k(V) = 0,
+\end{equation}
+whose projective closure in $\PP^2$ is defined by the homogeneous degree-$d$ polynomial
+\begin{equation}\label{eq:proj-curve}
+  \Phi_{k,A,B}(U,V,W) = A W^d H_k(U/W) - B W^d H_k(V/W) = 0.
+\end{equation}
+
+\section{Theorem A: Uniform Effective Finiteness for All \texorpdfstring{$k \ge 7$}{k >= 7}}
+
+We now verify the geometric hypotheses of the general effective plane-curve Mordell theorem uniformly in $k \ge 7$ and $A/B > 1$, without assuming smoothness.
+
+\begin{lemma}[Strict separation of critical values]\label{lem:crit}
+For every $k \ge 7$, the polynomial $H_k(U)$ has $d-1$ distinct real critical points, all simple, and their $d-1$ critical values are nonzero and pairwise distinct in $\R$.
+\end{lemma}
+
+\begin{proof}
+Because $F_k(T)$ has $k$ distinct real roots $-(k-1), -(k-3), \dots, (k-1)$, Rolle's theorem gives $k-1$ distinct real roots of $F_k'(T)$, one in each open root interval, and none of these critical points is a root of $F_k(T)$ (so all critical values of $F_k$ are nonzero and all critical points are simple). Consider the shift identity
+\[
+  \frac{F_k(t+2)}{F_k(t)} = \frac{t + k + 1}{t - k + 1}.
+\]
+For any $t \in (0, k-1)$ not equal to a root of $F_k$, we have $t + k + 1 > k - 1 - t = |t - k + 1| > 0$, whence $|F_k(t+2)| > |F_k(t)|$. Consequently, if $c_1 < c_2 < \dots$ denote the positive critical points of $F_k(T)$ lying in successive positive root intervals, shifting $c_i$ by $+2$ places $c_i + 2$ in the $(i+1)$-st positive root interval and yields
+\[
+  |F_k(c_{i+1})| \ge |F_k(c_i + 2)| > |F_k(c_i)|.
+\]
+Thus the absolute critical values of $F_k$ are strictly increasing as one moves outward from $0$ along $(0, k-1)$.
+
+\emph{Case 1: $k$ odd ($e=1$, $d=k$, $H_k = F_k$).} Since $F_k(-T) = -F_k(T)$, the critical points are symmetric about $0$: $\pm c_1, \dots, \pm c_{(k-1)/2}$, with $F_k(-c_i) = -F_k(c_i)$. Because $|F_k(c_1)| < \dots < |F_k(c_{(k-1)/2})|$ and all values are nonzero, the $k-1$ signed critical values $\{\pm F_k(c_i)\}$ are pairwise distinct.
+
+\emph{Case 2: $k$ even ($e=2$, $d=k/2$, $H_k(T^2) = F_k(T)$).} Here $H_k(U)$ has $d = k/2$ distinct positive roots $1^2, 3^2, \dots, (k-1)^2$, so $H_k'(U)$ has $d-1$ distinct positive simple roots $u_1 < u_2 < \dots < u_{d-1}$, corresponding to the positive critical points $c_i = \sqrt{u_i}$ of $F_k(T)$ lying in $((2i-1), (2i+1))$. Hence $|H_k(u_1)| < |H_k(u_2)| < \dots < |H_k(u_{d-1})|$, and in particular all $d-1$ critical values of $H_k$ are nonzero and pairwise distinct.
+\end{proof}
+
+\begin{lemma}[Node bound and smoothness at infinity]\label{lem:nodes}
+Let $k \ge 7$ and $A/B \in \Q_{>1}$. The projective curve $\overline{C}_{k,A,B} \subset \PP^2$ defined by $\Phi_{k,A,B}(U,V,W) = 0$ is smooth at every point on the line at infinity $W = 0$, and possesses at most $d-3$ singular points in the affine plane $W \neq 0$. Every affine singularity is an ordinary node.
+\end{lemma}
+
+\begin{proof}
+At infinity ($W = 0$), the homogeneous equation reduces to $A U^d - B V^d = 0$, with partial derivatives
+\[
+  \frac{\partial \Phi}{\partial U}(U,V,0) = d A U^{d-1}, \qquad
+  \frac{\partial \Phi}{\partial V}(U,V,0) = -d B V^{d-1}.
+\]
+Since $A, B \neq 0$ and $(U,V) \neq (0,0)$, these cannot simultaneously vanish. Thus $\overline{C}_{k,A,B}$ is smooth at all $d$ points at infinity.
+
+In the affine chart $W = 1$, a point $(u,v) \in \C^2$ is singular if and only if
+\[
+  A H_k'(u) = 0, \qquad B H_k'(v) = 0, \qquad A H_k(u) = B H_k(v).
+\]
+By Lemma~\ref{lem:crit}, $H_k'$ has $d-1$ simple roots, so $H_k''(u) \neq 0$ and $H_k''(v) \neq 0$ at every singular point. The Hessian determinant of $A H_k(U) - B H_k(V)$ at $(u,v)$ is $-AB H_k''(u) H_k''(v) \neq 0$, proving that every affine singularity is an ordinary node (with delta invariant $\delta_P = 1$).
+
+Let $S = \{H_k(u) : H_k'(u) = 0\} \subset \R \setminus \{0\}$ be the set of $d-1$ distinct real critical values, and let $\rho = A/B > 1$. Each affine node corresponds uniquely to a pair $(s_1, s_2) \in S \times S$ satisfying $\rho s_1 = s_2$. Because $S$ consists of real numbers of fixed signs, multiplication by $\rho > 1$ preserves sign and strictly increases absolute value: $|s_2| = \rho |s_1| > |s_1|$. Let $S^+ = S \cap (0,\infty)$ and $S^- = S \cap (-\infty,0)$ with $|S^+| + |S^-| = d-1$. Since the critical values of $H_k$ alternate in sign across consecutive root intervals and $d - 1 \ge 3$, both $S^+$ and $S^-$ are nonempty. Within $S^+$, the largest element cannot serve as $s_1$ (since $\rho > 1$), so at most $|S^+| - 1$ pairs occur in $S^+ \times S^+$. Symmetrically, within $S^-$, the element of largest absolute value cannot serve as $s_1$, so at most $|S^-| - 1$ pairs occur in $S^- \times S^-$. Summing gives at most
+\[
+  (|S^+| - 1) + (|S^-| - 1) = (d - 1) - 2 = d - 3
+\]
+affine nodes in total.
+\end{proof}
+
+\begin{lemma}[Absolute irreducibility and geometric genus floor]\label{lem:irred-genus}
+For every $k \ge 7$ and $A/B \in \Q_{>1}$, the projective plane curve $\overline{C}_{k,A,B}$ is absolutely irreducible over $\overline{\Q}$, and its normalization $\widetilde{C}_{k,A,B}$ has geometric genus
+\[
+  g\bigl(\widetilde{C}_{k,A,B}\bigr) \ge \frac{(d-1)(d-2)}{2} - (d-3) = \frac{d^2 - 5d + 8}{2} \ge 2.
+\]
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $\Phi_{k,A,B}$ factors over $\overline{\Q}$ as $\Phi_1 \Phi_2$ with $\deg \Phi_1 = r$ and $\deg \Phi_2 = d - r$ for some $1 \le r \le d - 1$. Because $\overline{C}_{k,A,B}$ is smooth at infinity and every affine singularity is an ordinary node, $\Phi_1$ and $\Phi_2$ share no common component and intersect transversely at every point of $\Phi_1 = \Phi_2 = 0$, each such intersection being a singular point of $\overline{C}_{k,A,B}$. By B\'ezout's theorem \cite{FultonCurves}, the number of intersection points is $r(d-r)$. However, for $1 \le r \le d-1$ and $d \ge 4$,
+\[
+  r(d-r) \ge d - 1 > d - 3,
+\]
+contradicting Lemma~\ref{lem:nodes}. Hence $\overline{C}_{k,A,B}$ is absolutely irreducible over $\overline{\Q}$.
+
+By the arithmetic genus formula for plane curves \cite{Stacks0BYA} and the normalization genus formula for curves with ordinary nodes ($\delta_P = 1$ at each node) \cite{Stacks0C46}, letting $N_{\mathrm{node}} \le d-3$ denote the exact node count,
+\[
+  g\bigl(\widetilde{C}_{k,A,B}\bigr) = \frac{(d-1)(d-2)}{2} - N_{\mathrm{node}} \ge \frac{(d-1)(d-2)}{2} - (d-3) = \frac{d^2 - 5d + 8}{2}.
+\]
+Since $d \ge 4$, we have $d^2 - 5d + 8 = (d-4)^2 + 3(d-4) + 4 \ge 4$, so $g \ge 2$.
+\end{proof}
+
+\begin{remark}[Translation to the Lean Riemann--Roch hypothesis]
+The verified plane-curve Mordell theorem \cite{MordellPlaneCurves} expresses the genus condition $g \ge 2$ on an integral projective plane curve $C$ via the Riemann--Roch inequality $\dim H^0(\widetilde{C}, \Omega_{\widetilde{C}}^1) \ge 2$ (equivalently, $\deg K_{\widetilde{C}} = 2g - 2 \ge 2$). By Lemma~\ref{lem:irred-genus}, $\overline{C}_{k,A,B}$ is geometrically integral with $g(\widetilde{C}_{k,A,B}) \ge 2$, so every geometric hypothesis of \texttt{MordellPlaneCurvesProved} is satisfied unconditionally for all $k \ge 7$ and $A/B > 1$.
+\end{remark}
+
+\begin{theorem}[Theorem A: Uniform Effective Finiteness for All $k \ge 7$]\label{thm:A}
+Let $k \ge 7$, let $(e,d) = (1,k)$ for odd $k$ and $(e,d) = (2,k/2)$ for even $k$, and set
+\[
+  \eta_k = 2k \log k.
+\]
+Assuming the external plane-curve effective Mordell theorem \texttt{MordellPlaneCurvesProved} \cite{MordellPlaneCurves}, every solution $(n,m)$ with $m \ge n + k \ge k$ to $\lcm(m+1,\dots,m+k) = \lcm(n+1,\dots,n+k)$ satisfies
+\begin{equation}\label{eq:thmA-main}
+  e \log(2m + k + 1) \le (15d)^{2\cdot 10^9}(1 + \eta_k) + (15d)^{4\cdot 10^{16}},
+\end{equation}
+and in particular
+\begin{equation}\label{eq:thmA-cor}
+  \log m < 2(15k)^{4\cdot 10^{16}}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Section~2, $(U,V) = (X^e, Y^e)$ with $Y = 2m + k + 1$ is an integral point on the degree-$d$ plane curve $\Phi_{k,A,B}(U,V,W) = 0$, where $1 \le B < A \le k! < k^k$. We bound the coefficient $\ell_1$-norm $\|H_k\|_1 := \sum_c |c(H_k)|$ uniformly for both parities:
+\begin{itemize}
+  \item For odd $k$: $H_k(U) = F_k(U) = \prod_{j=1}^k(U + 2j - k - 1)$, where $1 + |2j - k - 1| \le k$ for every $j \in \{1,\dots,k\}$ (strictly for $j \ne 1, k$). Hence $\|H_k\|_1 \le \prod_{j=1}^k(1 + |2j - k - 1|) < k^k$.
+  \item For even $k$: $H_k(U) = \prod_{j=1}^{k/2}(U - (2j-1)^2)$, where $1 + (2j-1)^2 \le 1 + (k-1)^2 = k^2 - 2k + 2 < k^2$ for every $j \in \{1,\dots,k/2\}$. Hence $\|H_k\|_1 = \prod_{j=1}^{k/2}(1 + (2j-1)^2) < (k^2)^{k/2} = k^k$.
+\end{itemize}
+Since $\Phi_{k,A,B}(U,V,W) = A W^d H_k(U/W) - B W^d H_k(V/W)$ has constant term $(A-B)H_k(0)$ (with $0 < A - B < A$) and non-constant terms of the form $A c_i$ or $-B c_i$ (with $\max(A,B) = A < k^k$), the max-coefficient height satisfies
+\[
+  \max_c \bigl|c(\Phi_{k,A,B})\bigr| \le A \max_c \bigl|c(H_k)\bigr| \le A \|H_k\|_1 < k^k \cdot k^k = k^{2k},
+\]
+so $h(\Phi_{k,A,B}) = \log \max_c |c(\Phi_{k,A,B})| < 2k\log k = \eta_k$. Applying \texttt{MordellPlaneCurvesProved} \cite{MordellPlaneCurves} to $\overline{C}_{k,A,B}$ (using Lemma~\ref{lem:irred-genus} for geometric integrality and $g \ge 2$) gives \eqref{eq:thmA-main} directly, since $\log |V| = e \log Y = e \log(2m+k+1)$.
+
+Finally, for all $k \ge 7$, we have $d \le k$, $e \ge 1$, $1 + \eta_k = 1 + 2k\log k < 1 + 2k^2 < 4k^2$, and $(15d)^{2\cdot 10^9}(1+\eta_k) < (15k)^{4\cdot 10^{16}}$, whence
+\[
+  \log m < \log(2m + k + 1) \le e \log(2m + k + 1) < 2(15k)^{4\cdot 10^{16}},
+\]
+establishing \eqref{eq:thmA-cor}.
+\end{proof}
+
+\section{Theorem B: Smooth Projective Models for \texorpdfstring{$k \in \{7,8,9,10\}$}{k in {7,8,9,10}}}
+
+For the four Zone~4 lengths $k \in \{7,8,9,10\}$, we can eliminate all affine nodes unconditionally and invoke the sharper smooth-plane effective Mordell theorem \cite{EffectiveMordellSharp}.
+
+\begin{proposition}[Galois smoothness criterion]\label{prop:galois-smooth}
+For each $k \in \{7,8,9,10\}$, the projective curve $\overline{C}_{k,A,B} \subset \PP^2$ is smooth over $\C$ for \emph{every} rational ratio $A/B > 1$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:nodes}, $\overline{C}_{k,A,B}$ is smooth at infinity, and an affine singularity $(u,v)$ exists if and only if $H_k'(u) = H_k'(v) = 0$ and $H_k(u) / H_k(v) = R$, where $R = B/A \in \Q \cap (0,1)$. Define the reduced derivative polynomial $J_k(T) \in \Z[T]$ by:
+\begin{itemize}
+  \item For odd $k \in \{7,9\}$: $H_k'(U) = F_k'(U)$ is an even polynomial in $U$, so $H_k'(U) = c_k J_k(U^2)$ where $J_k(T)$ is monic of degree $(k-1)/2$. Then $H_k(u)^2 = u^2 \bigl(\prod_{j=1}^{(k-1)/2}(u^2 - 4j^2)\bigr)^2 = G_k(u^2)$ is a polynomial in $u^2$.
+  \item For even $k \in \{8,10\}$: $H_k'(U) = c_k J_k(U)$ where $J_k(T)$ is monic of degree $d - 1 = k/2 - 1$.
+\end{itemize}
+Reducing the monic polynomial $J_k(T)$ modulo a small prime $p$ yields:
+\begin{align*}
+  k=7,\; p=19 &: \quad J_7(T) \equiv T^3 + 17T^2 + 13T + 2 \pmod{19}, \\
+  k=8,\; p=7  &: \quad J_8(T) \equiv T^3 + 5 \pmod{7}, \\
+  k=9,\; p=17 &: \quad J_9(T) \equiv T^4 + 3T^3 + 7T^2 + 11T + 13 \pmod{17}, \\
+  k=10,\; p=17 &: \quad J_{10}(T) \equiv T^4 + 4T^3 + 7T^2 + 15T + 5 \pmod{17}.
+\end{align*}
+Each reduced polynomial is irreducible in $\F_p[T]$ (machine-checked in both SymPy/PARI-GP and Lean~4 in Section~\ref{sec:verif}), so $J_k(T)$ is irreducible over $\Q$. Let $L/\Q$ be the finite splitting field of $J_k(T)$. Since $J_k$ is irreducible over $\Q$, its roots form a single $\operatorname{Gal}(L/\Q)$-orbit, so the values $H_k(u)^2$ (for odd $k$) or $H_k(u)$ (for even $k$) at critical points $u$ are $\Q$-conjugate elements of $L$.
+
+Suppose for contradiction that two critical points $u,v$ satisfy $H_k(u) = R \cdot H_k(v)$ with $R \in \Q$ and $0 < R < 1$. Taking squares in the odd case, we obtain two nonzero $\Q$-conjugate elements $\alpha, \beta \in L^\times$ satisfying $\alpha = \lambda \beta$ with rational $\lambda \in \{R^2, R\} \subset (0,1)$. Taking the field norm $N_{L/\Q}$ yields
+\[
+  N_{L/\Q}(\alpha) = N_{L/\Q}(\lambda\beta) = \lambda^{[L:\Q]} N_{L/\Q}(\beta).
+\]
+Since $\alpha$ and $\beta$ are conjugate over $\Q$ and nonzero (Lemma~\ref{lem:crit}), $N_{L/\Q}(\alpha) = N_{L/\Q}(\beta) \neq 0$, whence $\lambda^{[L:\Q]} = 1$, contradicting $0 < \lambda < 1$. Hence no affine node exists.
+\end{proof}
+
+\begin{theorem}[Theorem B: Sharp Effective Ceiling for $k \in \{7,8,9,10\}$]\label{thm:B}
+For each $k \in \{7,8,9,10\}$, every solution $(n,m)$ to \eqref{eq:677} with $m \ge n + k \ge k$ lies on a smooth projective curve $\overline{C}_{k,A,B} \subset \PP^2$ of degree $d$ and genus $g = (d-1)(d-2)/2$ listed in Table~\ref{tab:zone4}. Assuming the external smooth-plane theorem \texttt{EffectiveMordellSharpProvedA} \cite{EffectiveMordellSharp}, every such solution satisfies
+\begin{equation}\label{eq:thmB}
+  e \log(2m + k + 1) \le (15d)^{2\cdot 10^8}\bigl(1 + (2d+1)\eta_k\bigr) + (15d)^{4\cdot 10^{15}},
+\end{equation}
+with $\eta_k = 2k\log k$. In particular, for $k = 7$, the resulting height ceiling $V_7$ satisfies $10^{8\cdot 10^{15}} < V_7 < 10^{8.1\cdot 10^{15}}$ (specifically $\log_{10}(105^{4\cdot 10^{15}}) \approx 8.0848 \times 10^{15}$).
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:galois-smooth}, $\overline{C}_{k,A,B}$ is smooth of degree $d \in \{7,4,9,5\}$ and genus $g = (d-1)(d-2)/2 \in \{15,3,28,6\} \ge 3$. From the proof of Theorem~\ref{thm:A}, the coefficient $\ell_1$-norm of $\Phi_{k,A,B}$ satisfies $\|\Phi_{k,A,B}\|_1 \le (A + B)\|H_k\|_1 < 2k^k \cdot k^k = 2k^{2k}$, so its logarithmic $\ell_1$-height is bounded by $\log 2 + 2k\log k = \log 2 + \eta_k < (2d+1)\eta_k$. Substituting into \texttt{EffectiveMordellSharpProvedA} \cite{EffectiveMordellSharp} yields \eqref{eq:thmB}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Zone~4 ($k \in \{7,8,9,10\}$) smooth projective model parameters, ratio census, and modular irreducibility certificates.}\label{tab:zone4}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$k$ & Raw ratios & Power exceptions & Remaining & Model deg $d$ & Genus $g$ & Cert.\ prime $p$ \\
+\midrule
+7  & 22 & None & 22 & 7 & 15 & 19 \\
+8  & 13 & None & 13 & 4 & 3  & 7  \\
+9  & 31 & $\{8\}$ & 30 & 9 & 28 & 17 \\
+10 & 37 & $\{4, 9, 9/4, 36\}$ & 33 & 5 & 6  & 17 \\
+\midrule
+\textbf{Total} & \textbf{103} & \textbf{5} & \textbf{98} & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Even-\texorpdfstring{$k$}{k} Central-GCD Obstruction and Remaining Frontier}
+
+To clarify why the plane-curve reduction of Theorems~\ref{thm:A}--\ref{thm:B} is structurally necessary for even $k$, we record the exact obstruction blocking classical central-gcd auxiliary-polynomial arguments.
+
+\begin{proposition}[Even-$k$ central-gcd ceiling]\label{prop:even-obstruction}
+Let $k \ge 4$ be even, let $X = 2n + k + 1$, $Y = 2m + k + 1$, and $g = \gcd(X,Y)$. For any solution to $A F_k(X) = B F_k(Y)$ with $A > B > 0$,
+\[
+  g^2 \mid (A - B) F_k(0) \neq 0.
+\]
+In particular, $g$ is bounded by a constant depending only on $(k, A, B)$, independent of $m$.
+\end{proposition}
+
+\begin{proof}
+Since $k$ is even, $F_k(T) = \prod_{j=1}^{k/2}(T^2 - (2j-1)^2)$ is an even polynomial with nonzero constant term $F_k(0) = (-1)^{k/2}((k-1)!!)^2 \neq 0$, so $F_k(T) - F_k(0) \in T^2 \Z[T]$. Reducing $A F_k(X) = B F_k(Y)$ modulo $g^2$ gives $A F_k(0) \equiv B F_k(0) \pmod{g^2}$, whence $g^2 \mid (A - B) F_k(0) \neq 0$.
+\end{proof}
+
+Specifically, $F_8(0) = 11{,}025$ and $F_{10}(0) = -893{,}025$. Even after folding $U = X^2$, $V = Y^2$ and shifting by the unique constant $\mu = (k^2 - 1)/3$ that cancels the first subleading correction to the folded slope, the shifted constant term $H_k(\mu)$ remains nonzero ($H_8(21) = 26{,}880$ and $H_{10}(33) = 4{,}718{,}592$), preventing trivial central-gcd growth.
+
+With uniform effective finiteness now established for all $k \ge 7$, the sole remaining open problem for Erd\H{o}s \#677 is \emph{converting effective finiteness into nonexistence}: excluding a single exceptional integer pair $(n,m)$ below the height ceiling that simultaneously carries a dense collection of shared prime powers. In the companion roadmap, this reduces to proving a weighted prime-power counting inequality (Estimate~(W)) bridging the finite computational horizon and the analytic prime-density regime.
+
+\section{Independent Verification and Reproducibility}\label{sec:verif}
+
+Every algebraic, arithmetic, and external dependency claim in this paper has been independently audited across three layers, all bundled in the accompanying release archive:
+
+\begin{enumerate}
+  \item \textbf{External MIT Lean~4 Judge Logs:} Both external theorems invoked in Theorems~\ref{thm:A} and~\ref{thm:B} were audited directly against their published five-kernel verification logs (\texttt{MordellPlaneCurvesProved.\allowbreak judge.log}, exit~0, 2026-12-12; \texttt{EffectiveMordellSharpProvedA.\allowbreak judge.log}, exit~0, 2026-12-13; verified across Lean default, Lean paranoid, \texttt{nanoda}, \texttt{con-leche}, and \texttt{con-ron}) \cite{MordellPlaneCurves,EffectiveMordellSharp}.
+  \item \textbf{Symbolic \& PARI/GP Certificate Script (\texttt{verify\_theorems\_ab.py}):} Independently verifies all four modular irreducibility polynomials, enumerates all $103$ raw ratios ($98$ nonpower, $5$ power exceptions) across $k \in \{7,8,9,10\}$ in agreement with \cite{EPADsqe8z7}, confirms discriminant smoothness via PARI/GP across all $103$ curves (\texttt{PARI\_ALL\_103\_SMOOTH=1}), checks $d \ge 4$ and $g_{\min} \ge 2$ for $k \in [7,200]$, verifies $\|H_k\|_1 < k^k$ directly for $k \in [7,60]$ and $1 + \eta_k < 4k^2$ ($\eta_k = 2k\log k$) for $k \in [7,500]$, and confirms $F_k(0)$ and $H_k(\mu)$ for $k=8,10$ (\texttt{ALL\_CHECKS\_PASSED=1}).
+  \item \textbf{Pure-\texttt{Init} Lean~4 Module (\texttt{Erdos677TheoremsAB.lean}):} Formalizes $32$ machine-checked arithmetic, combinatorial, and finite-field irreducibility lemmas with zero imports, zero Mathlib, zero \texttt{sorry}, zero custom axioms, and zero compiler warnings (\texttt{lean -DwarningAsError=true}, all $32/32$ public theorems depending on at most \texttt{[]} or \texttt{[propext]}). This includes the uniform B\'ezout contradiction $r(d-r) > d-3$, the uniform genus floor $4 + 2(d-3) \le (d-1)(d-2)$ for all $d \ge 4$, finite-field irreducibility proofs of $J_7 \bmod 19$, $J_8 \bmod 7$, $J_9 \bmod 17$, and $J_{10} \bmod 17$, and all Zone~4 arithmetic identities. (The Lean module verifies these algebraic/combinatorial certificates and does not formalize the algebraic geometry of plane curves or the external effective Mordell theorems \cite{MordellPlaneCurves,EffectiveMordellSharp}.)
+\end{enumerate}
+
+\section*{Acknowledgments and Transparent AI Disclosure}
+This work was directed, audited, and published by Ethan Cheung Wang as part of the open Erd\H{o}s Problem \#677 four-zone phase-plane research program. In accordance with transparent AI research standards, Astra~6.3 contributed the initial geometric reduction blueprint connecting the folded plane models to the December~2026 effective Mordell theorems, and Gemini assisted with independent symbolic/PARI-GP verification, pure-\texttt{Init} Lean~4.14.0 formalization, and manuscript assembly. All mathematical proofs, external log checks, and machine-verified certificates were independently executed and audited prior to release.
+
+\begingroup\sloppy\begin{thebibliography}{9}
+
+\bibitem{MordellPlaneCurves}
+L.~Alpoge, A.~Sutherland et al.\ (MIT Lean Effective Mordell Project~11),
+\emph{MordellPlaneCurves.lean} and five-kernel verification log \emph{MordellPlaneCurvesProved.judge.log} (2026-12-12),
+\url{https://math.mit.edu/~drew/alpoge-anon-claude/project-11/index.html#MordellPlaneCurvesProved}.
+
+\bibitem{EffectiveMordellSharp}
+L.~Alpoge, A.~Sutherland et al.\ (MIT Lean Effective Mordell Project~03),
+\emph{EffectiveMordellSharp.lean} and five-kernel verification log \emph{EffectiveMordellSharpProvedA.judge.log} (2026-12-13),
+\url{https://math.mit.edu/~drew/alpoge-anon-claude/project-03/index.html#EffectiveMordellSharpProvedA}.
+
+\bibitem{FultonCurves}
+W.~Fulton, \emph{Algebraic Curves: An Introduction to Algebraic Geometry},
+\url{https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/fulton-curves.pdf}.
+
+\bibitem{Stacks0BYA}
+The Stacks Project Authors, \emph{Tag 0BYA: Genus of plane curves},
+\url{https://stacks.math.columbia.edu/tag/0BYA}.
+
+\bibitem{Stacks0C46}
+The Stacks Project Authors, \emph{Tag 0C46: Normalization of ordinary nodes},
+\url{https://stacks.math.columbia.edu/tag/0C46}.
+
+\bibitem{EPADsqe8z7}
+Erd\H{o}s Problem a Day (EPAD), \emph{Erd\H{o}s \#677 Search Review and Ratio Enumeration},
+\url{https://erdosproblemaday.com/submission/sqe8z7}.
+
+\bibitem{GitHubPhasePlane}
+E.~C.~Wang, \emph{Erd\H{o}s \#677 Four-Zone Phase-Plane Program (v1.0)},
+\url{https://github.com/Ethan-prog-netizen/erdos-677-phase-plane/releases/tag/v1.0}.
+
+\end{thebibliography}\endgroup
+
+\end{document}

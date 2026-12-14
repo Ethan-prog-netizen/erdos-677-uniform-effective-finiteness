@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this preprint or its verification artifacts, please cite it as below."
+title: "Uniform Effective Finiteness for Erdős Problem #677: All Block Lengths k >= 7, Both Parities, and Smooth Projective Models for k in {7, 8, 9, 10}"
+authors:
+  - family-names: "Wang"
+    given-names: "Ethan Cheung"
+version: "1.1.0"
+date-released: "2026-12-14"
+keywords:
+  - "Erdős Problem 677"
+  - "Effective Mordell"
+  - "Least Common Multiple"
+  - "Diophantine Equations"
+  - "Lean 4"

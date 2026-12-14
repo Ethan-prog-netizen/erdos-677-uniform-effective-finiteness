@@ -1,0 +1,175 @@
+{
+  "smoothness_certificates": {
+    "7": {
+      "p": 19,
+      "deg_J": 3,
+      "f_mod_p_coeffs_desc": [
+        1,
+        17,
+        13,
+        2
+      ],
+      "t_pow_mid_coeffs_desc": [
+        18,
+        10,
+        12
+      ],
+      "irreducible_mod_p": true
+    },
+    "8": {
+      "p": 7,
+      "deg_J": 3,
+      "f_mod_p_coeffs_desc": [
+        1,
+        0,
+        0,
+        5
+      ],
+      "t_pow_mid_coeffs_desc": [
+        4,
+        0
+      ],
+      "irreducible_mod_p": true
+    },
+    "9": {
+      "p": 17,
+      "deg_J": 4,
+      "f_mod_p_coeffs_desc": [
+        1,
+        3,
+        7,
+        11,
+        13
+      ],
+      "t_pow_mid_coeffs_desc": [
+        6,
+        0,
+        8,
+        5
+      ],
+      "irreducible_mod_p": true
+    },
+    "10": {
+      "p": 17,
+      "deg_J": 4,
+      "f_mod_p_coeffs_desc": [
+        1,
+        4,
+        7,
+        15,
+        5
+      ],
+      "t_pow_mid_coeffs_desc": [
+        11,
+        3,
+        4,
+        15
+      ],
+      "irreducible_mod_p": true
+    }
+  },
+  "zone4_ratios_and_pari_smoothness": {
+    "7": {
+      "D": 60,
+      "raw_count": 22,
+      "power_exceptions": [],
+      "remaining_count": 22,
+      "model_degree": 7,
+      "smooth_genus": 15
+    },
+    "8": {
+      "D": 105,
+      "raw_count": 13,
+      "power_exceptions": [],
+      "remaining_count": 13,
+      "model_degree": 4,
+      "smooth_genus": 3
+    },
+    "9": {
+      "D": 280,
+      "raw_count": 31,
+      "power_exceptions": [
+        {
+          "A": 8,
+          "B": 1,
+          "orders": [
+            3
+          ]
+        }
+      ],
+      "remaining_count": 30,
+      "model_degree": 9,
+      "smooth_genus": 28
+    },
+    "10": {
+      "D": 252,
+      "raw_count": 37,
+      "power_exceptions": [
+        {
+          "A": 9,
+          "B": 4,
+          "orders": [
+            2
+          ]
+        },
+        {
+          "A": 4,
+          "B": 1,
+          "orders": [
+            2
+          ]
+        },
+        {
+          "A": 9,
+          "B": 1,
+          "orders": [
+            2
+          ]
+        },
+        {
+          "A": 36,
+          "B": 1,
+          "orders": [
+            2
+          ]
+        }
+      ],
+      "remaining_count": 33,
+      "model_degree": 5,
+      "smooth_genus": 6
+    }
+  },
+  "uniform_geometry": {
+    "checked_k_range": [
+      7,
+      200
+    ],
+    "all_d_ge_4": true,
+    "all_g_min_ge_2": true
+  },
+  "even_k_obstruction": {
+    "8": {
+      "mu": 21,
+      "H_k_mu": 26880,
+      "F_k_0": 11025
+    },
+    "10": {
+      "mu": 33,
+      "H_k_mu": 4718592,
+      "F_k_0": -893025
+    }
+  },
+  "height_bounds": {
+    "H_k_l1_lt_k_pow_k_checked": [
+      7,
+      60
+    ],
+    "eta_k_formula": "2*k*log(k)",
+    "eta_k_lt_4k2_checked": [
+      7,
+      500
+    ],
+    "k7_log10_V7": 8084757196279753.0,
+    "k7_in_8e15_8p1e15": true
+  }
+}
