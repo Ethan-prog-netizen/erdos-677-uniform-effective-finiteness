@@ -34,7 +34,7 @@
 \large All Block Lengths $k \ge 7$, Both Parities, and Smooth Projective Models for $k \in \{7,8,9,10\}$}
 
 \author{Ethan Cheung Wang}
-\date{December 14, 2026}
+\date{December 15, 2026 (v1.2)}
 
 \begin{document}
 \maketitle
@@ -48,12 +48,12 @@ Previous effective finiteness attacks on fixed block lengths $k$ encountered a s
 
 Specifically, by folding the centered block polynomial $F_k(T) = H_k(T^e)$ with $(e,d) = (1,k)$ for odd $k$ and $(e,d) = (2,k/2)$ for even $k$, we prove unconditionally that the projective plane model $A H_k(U) - B H_k(V) = 0$ has degree $d \ge 4$, is smooth at infinity, possesses at most $d-3$ ordinary affine nodes, is absolutely irreducible by B\'ezout's theorem, and has geometric genus $g \ge (d^2 - 5d + 8)/2 \ge 2$ (yielding unconditional finiteness for every $k \ge 7$ by Faltings's theorem). Moreover, for the four Zone~4 lengths $k \in \{7,8,9,10\}$, we prove unconditionally via modular irreducibility certificates modulo $p \in \{19,7,17,17\}$ and a finite-splitting-field Galois norm argument that every folded plane model is \emph{smooth} for all rational ratios $A/B > 1$ (covering all $103$ raw ratios and $98$ nonpower ratios).
 
-Combining this unconditional geometric reduction with the external December~2026 MIT Lean-verified effective Mordell theorems for plane curves yields the explicit effective ceiling
+Combining this unconditional geometric reduction with the external December~2026 effective Mordell theorems for plane curves stated by Levent Alp\"oge~\cite{MordellPlaneCurves,EffectiveMordellSharp} (Lean~4 proofs authored by anonymous contributor \texttt{alpoge-anon-claude}, \texttt{project-11} and \texttt{project-03}; five-kernel verification checked and hosted by Andrew Sutherland, who verified rather than authored them) yields the explicit effective ceiling
 \[
   e \log(2m+k+1) \le (15d)^{2\cdot 10^9}(1+\eta_k) + (15d)^{4\cdot 10^{16}}, \qquad
   \log m < 2(15k)^{4\cdot 10^{16}},
 \]
-where $\eta_k = 2k\log k$ (Theorem~\ref{thm:A}), and a sharper smooth-plane effective ceiling for $k \in \{7,8,9,10\}$ (Theorem~\ref{thm:B}). We also document the exact arithmetic mechanism behind the even-$k$ central-gcd obstruction and supply an independent verification suite combining SymPy, PARI/GP, and a zero-import Lean~4.14.0 module (\texttt{Erdos677TheoremsAB.lean}, 32 public theorems).
+where $\eta_k = 2k\log k$ (Theorem~\ref{thm:A}), and a sharper smooth-plane effective ceiling for $k \in \{7,8,9,10\}$ (Theorem~\ref{thm:B}). This conditional effective ceiling closes no block length $k \ge 7$ by itself. We also document the exact arithmetic mechanism behind the even-$k$ central-gcd obstruction and supply an independent verification suite combining SymPy, PARI/GP, and a zero-import Lean~4.14.0 module (\texttt{Erdos677TheoremsAB.lean}, 32 public theorems).
 \end{abstract}
 
 \section{Introduction}
@@ -70,13 +70,13 @@ where the analytic ceiling separating the prime-density regime from the finite-h
 
 Prior work established effective finiteness for isolated odd lengths by constructing auxiliary polynomials or invoking effective Roth bounds. However, for even $k$, the symmetry $F_k(-T) = F_k(T)$ forces the central gcd $g = \gcd(2n+k+1,\, 2m+k+1)$ to satisfy $g^2 \mid (A-B)F_k(0) \neq 0$ (Proposition~\ref{prop:even-obstruction}), creating a structural barrier to central-gcd growth.
 
-The main contribution of this paper is an \emph{unconditional uniform geometric reduction across all $k \ge 7$ and both parities}, without assuming smoothness of the underlying plane curve. By Faltings's theorem, Lemmas~\ref{lem:crit}--\ref{lem:irred-genus} already yield unconditional (ineffective) finiteness for every $k \ge 7$ and both parities. Combining this reduction with the external December~2026 MIT Lean-verified effective Mordell theorems for singular and smooth plane curves \cite{MordellPlaneCurves,EffectiveMordellSharp} (which are external inputs not re-proved in this manuscript) gives:
+The main contribution of this paper is an \emph{unconditional uniform geometric reduction across all $k \ge 7$ and both parities}, without assuming smoothness of the underlying plane curve. By Faltings's theorem, Lemmas~\ref{lem:crit}--\ref{lem:irred-genus} already yield unconditional (ineffective) finiteness for every $k \ge 7$ and both parities. Combining this reduction with the external December~2026 effective Mordell theorems for singular and smooth plane curves stated by Levent Alp\"oge \cite{MordellPlaneCurves,EffectiveMordellSharp} (whose Lean~4 proofs were authored by anonymous contributor \texttt{alpoge-anon-claude} as \texttt{project-11} and \texttt{project-03} and checked on Andrew Sutherland's five-kernel verification page; Sutherland verified the proofs and did not author them; both are external inputs not re-proved in this manuscript) gives:
 \begin{itemize}
   \item \textbf{Theorem~\ref{thm:A} (Uniform Effective Finiteness, all $k \ge 7$):} Conditional on \cite{MordellPlaneCurves}, a single explicit bound $\log m < 2(15k)^{4\cdot 10^{16}}$ valid for every $k \ge 7$, both parities, every admissible ratio $A/B > 1$, and every prime-support graph.
   \item \textbf{Theorem~\ref{thm:B} (Smooth Projective Models, $k \in \{7,8,9,10\}$):} Unconditional smoothness of the folded projective models for every rational $A/B > 1$ at $k = 7,8,9,10$, sharpening the effective exponent by a factor of $10$ across all $103$ raw ratios ($98$ nonpower ratios) conditional on \cite{EffectiveMordellSharp}.
 \end{itemize}
 
-This result does \emph{not} resolve Erd\H{o}s Problem \#677 in full: closing the finite gap between the computational search horizon and the effective ceiling remains the principal open problem. Rather, our geometric lemmas and Theorems~\ref{thm:A}--\ref{thm:B} dispose of the even-parity obstruction and isolate nonexistence below the effective ceiling as the sole remaining research frontier.
+This result is strictly conditional on~\cite{MordellPlaneCurves,EffectiveMordellSharp}, closes no block length $k \ge 7$ by itself, and does \emph{not} resolve Erd\H{o}s Problem \#677 in full: closing the finite gap between the computational search horizon and the effective ceiling remains the principal open problem. Rather, our geometric lemmas and Theorems~\ref{thm:A}--\ref{thm:B} dispose of the even-parity obstruction and isolate nonexistence below the effective ceiling as the sole remaining research frontier.
 
 \section{Centered Polynomials and Folded Plane Models}
 
@@ -195,7 +195,7 @@ Since $d \ge 4$, we have $d^2 - 5d + 8 = (d-4)^2 + 3(d-4) + 4 \ge 4$, so $g \ge 
 \end{proof}
 
 \begin{remark}[Translation to the Lean Riemann--Roch hypothesis]
-The verified plane-curve Mordell theorem \cite{MordellPlaneCurves} expresses the genus condition $g \ge 2$ on an integral projective plane curve $C$ via the Riemann--Roch inequality $\dim H^0(\widetilde{C}, \Omega_{\widetilde{C}}^1) \ge 2$ (equivalently, $\deg K_{\widetilde{C}} = 2g - 2 \ge 2$). By Lemma~\ref{lem:irred-genus}, $\overline{C}_{k,A,B}$ is geometrically integral with $g(\widetilde{C}_{k,A,B}) \ge 2$, so every geometric hypothesis of \texttt{MordellPlaneCurvesProved} is satisfied unconditionally for all $k \ge 7$ and $A/B > 1$.
+The plane-curve Mordell theorem stated by L.~Alp\"oge~\cite{MordellPlaneCurves} (Lean~4 proof \texttt{MordellPlaneCurvesProved} by anonymous contributor \texttt{alpoge-anon-claude}, five-kernel verified and hosted by A.~Sutherland) expresses the genus condition $g \ge 2$ on an integral projective plane curve $C$ via the Riemann--Roch inequality $\dim H^0(\widetilde{C}, \Omega_{\widetilde{C}}^1) \ge 2$ (equivalently, $\deg K_{\widetilde{C}} = 2g - 2 \ge 2$). By Lemma~\ref{lem:irred-genus}, $\overline{C}_{k,A,B}$ is geometrically integral with $g(\widetilde{C}_{k,A,B}) \ge 2$, so every geometric hypothesis of \texttt{MordellPlaneCurvesProved} is satisfied unconditionally for all $k \ge 7$ and $A/B > 1$.
 \end{remark}
 
 \begin{theorem}[Theorem A: Uniform Effective Finiteness for All $k \ge 7$]\label{thm:A}
@@ -271,7 +271,11 @@ with $\eta_k = 2k\log k$. In particular, for $k = 7$, the resulting height ceili
 \end{theorem}
 
 \begin{proof}
-By Proposition~\ref{prop:galois-smooth}, $\overline{C}_{k,A,B}$ is smooth of degree $d \in \{7,4,9,5\}$ and genus $g = (d-1)(d-2)/2 \in \{15,3,28,6\} \ge 3$. From the proof of Theorem~\ref{thm:A}, the coefficient $\ell_1$-norm of $\Phi_{k,A,B}$ satisfies $\|\Phi_{k,A,B}\|_1 \le (A + B)\|H_k\|_1 < 2k^k \cdot k^k = 2k^{2k}$, so its logarithmic $\ell_1$-height is bounded by $\log 2 + 2k\log k = \log 2 + \eta_k < (2d+1)\eta_k$. Substituting into \texttt{EffectiveMordellSharpProvedA} \cite{EffectiveMordellSharp} yields \eqref{eq:thmB}.
+By Proposition~\ref{prop:galois-smooth}, $\overline{C}_{k,A,B}$ is smooth of degree $d \in \{7,4,9,5\}$ and genus $g = (d-1)(d-2)/2 \in \{15,3,28,6\} \ge 3$. Unlike \texttt{MordellPlaneCurvesProved}, the sharp smooth-plane theorem \texttt{EffectiveMordellSharpProvedA}~\cite{EffectiveMordellSharp} bounds polynomial complexity using the \emph{sum of the coefficient heights} $\sum_{\alpha:\, c_\alpha \neq 0}\log\max(1,|c_\alpha|)$ rather than $\log\|\Phi_{k,A,B}\|_1$. Each polynomial $W^d H_k(U/W)$ and $W^d H_k(V/W)$ has at most $d + 1$ monomials and their $W^d$ constant terms merge into $(A - B)H_k(0)W^d$, so $\Phi_{k,A,B}(U,V,W) = A W^d H_k(U/W) - B W^d H_k(V/W)$ has at most $(d + 1) + (d + 1) - 1 = 2d + 1$ nonzero monomials. From the proof of Theorem~\ref{thm:A}, every nonzero integer coefficient $c_\alpha$ of $\Phi_{k,A,B}$ satisfies $1 \le |c_\alpha| \le A\|H_k\|_1 < k^{2k}$, so $\log\max(1,|c_\alpha|) < 2k\log k = \eta_k$. Summing over the at most $2d + 1$ nonzero monomials yields
+\[
+  \sum_{\alpha:\, c_\alpha \neq 0} \log\max(1, |c_\alpha|) \;\le\; (2d + 1)\eta_k.
+\]
+Substituting this bound into \texttt{EffectiveMordellSharpProvedA}~\cite{EffectiveMordellSharp} yields \eqref{eq:thmB}.
 \end{proof}
 
 \begin{table}[ht]
@@ -309,31 +313,29 @@ Since $k$ is even, $F_k(T) = \prod_{j=1}^{k/2}(T^2 - (2j-1)^2)$ is an even polyn
 
 Specifically, $F_8(0) = 11{,}025$ and $F_{10}(0) = -893{,}025$. Even after folding $U = X^2$, $V = Y^2$ and shifting by the unique constant $\mu = (k^2 - 1)/3$ that cancels the first subleading correction to the folded slope, the shifted constant term $H_k(\mu)$ remains nonzero ($H_8(21) = 26{,}880$ and $H_{10}(33) = 4{,}718{,}592$), preventing trivial central-gcd growth.
 
-With uniform effective finiteness now established for all $k \ge 7$, the sole remaining open problem for Erd\H{o}s \#677 is \emph{converting effective finiteness into nonexistence}: excluding a single exceptional integer pair $(n,m)$ below the height ceiling that simultaneously carries a dense collection of shared prime powers. In the companion roadmap, this reduces to proving a weighted prime-power counting inequality (Estimate~(W)) bridging the finite computational horizon and the analytic prime-density regime.
+With uniform effective finiteness established conditionally on~\cite{MordellPlaneCurves,EffectiveMordellSharp} for all $k \ge 7$, this upper ceiling closes no block length $k \ge 7$ by itself; the sole remaining open problem for Erd\H{o}s \#677 is \emph{converting effective finiteness into nonexistence}: excluding a single exceptional integer pair $(n,m)$ below the height ceiling that simultaneously carries a dense collection of shared prime powers. In the companion roadmap, this reduces to proving a weighted prime-power counting inequality (Estimate~(W)) bridging the finite computational horizon and the analytic prime-density regime.
 
 \section{Independent Verification and Reproducibility}\label{sec:verif}
 
 Every algebraic, arithmetic, and external dependency claim in this paper has been independently audited across three layers, all bundled in the accompanying release archive:
 
 \begin{enumerate}
-  \item \textbf{External MIT Lean~4 Judge Logs:} Both external theorems invoked in Theorems~\ref{thm:A} and~\ref{thm:B} were audited directly against their published five-kernel verification logs (\texttt{MordellPlaneCurvesProved.\allowbreak judge.log}, exit~0, 2026-12-12; \texttt{EffectiveMordellSharpProvedA.\allowbreak judge.log}, exit~0, 2026-12-13; verified across Lean default, Lean paranoid, \texttt{nanoda}, \texttt{con-leche}, and \texttt{con-ron}) \cite{MordellPlaneCurves,EffectiveMordellSharp}.
+  \item \textbf{External Five-Kernel Lean~4 Verification Logs:} Both external theorems stated by L.~Alp\"oge~\cite{MordellPlaneCurves,EffectiveMordellSharp} were audited directly against their published five-kernel verification logs (\texttt{MordellPlaneCurvesProved.\allowbreak judge.log}, exit~0, 2026-12-12; \texttt{EffectiveMordellSharpProvedA.\allowbreak judge.log}, exit~0, 2026-12-13; Lean~4 proofs authored by anonymous contributor \texttt{alpoge-anon-claude} as \texttt{project-11} and \texttt{project-03}, and checked across Lean default, Lean paranoid, \texttt{nanoda}, \texttt{con-leche}, and \texttt{con-ron} by Andrew Sutherland, who verified rather than authored them) \cite{MordellPlaneCurves,EffectiveMordellSharp}.
   \item \textbf{Symbolic \& PARI/GP Certificate Script (\texttt{verify\_theorems\_ab.py}):} Independently verifies all four modular irreducibility polynomials, enumerates all $103$ raw ratios ($98$ nonpower, $5$ power exceptions) across $k \in \{7,8,9,10\}$ in agreement with \cite{EPADsqe8z7}, confirms discriminant smoothness via PARI/GP across all $103$ curves (\texttt{PARI\_ALL\_103\_SMOOTH=1}), checks $d \ge 4$ and $g_{\min} \ge 2$ for $k \in [7,200]$, verifies $\|H_k\|_1 < k^k$ directly for $k \in [7,60]$ and $1 + \eta_k < 4k^2$ ($\eta_k = 2k\log k$) for $k \in [7,500]$, and confirms $F_k(0)$ and $H_k(\mu)$ for $k=8,10$ (\texttt{ALL\_CHECKS\_PASSED=1}).
   \item \textbf{Pure-\texttt{Init} Lean~4 Module (\texttt{Erdos677TheoremsAB.lean}):} Formalizes $32$ machine-checked arithmetic, combinatorial, and finite-field irreducibility lemmas with zero imports, zero Mathlib, zero \texttt{sorry}, zero custom axioms, and zero compiler warnings (\texttt{lean -DwarningAsError=true}, all $32/32$ public theorems depending on at most \texttt{[]} or \texttt{[propext]}). This includes the uniform B\'ezout contradiction $r(d-r) > d-3$, the uniform genus floor $4 + 2(d-3) \le (d-1)(d-2)$ for all $d \ge 4$, finite-field irreducibility proofs of $J_7 \bmod 19$, $J_8 \bmod 7$, $J_9 \bmod 17$, and $J_{10} \bmod 17$, and all Zone~4 arithmetic identities. (The Lean module verifies these algebraic/combinatorial certificates and does not formalize the algebraic geometry of plane curves or the external effective Mordell theorems \cite{MordellPlaneCurves,EffectiveMordellSharp}.)
 \end{enumerate}
 
 \section*{Acknowledgments and Transparent AI Disclosure}
-This work was directed, audited, and published by Ethan Cheung Wang as part of the open Erd\H{o}s Problem \#677 four-zone phase-plane research program. In accordance with transparent AI research standards, Astra~6.3 contributed the initial geometric reduction blueprint connecting the folded plane models to the December~2026 effective Mordell theorems, and Gemini assisted with independent symbolic/PARI-GP verification, pure-\texttt{Init} Lean~4.14.0 formalization, and manuscript assembly. All mathematical proofs, external log checks, and machine-verified certificates were independently executed and audited prior to release.
+This work was directed, audited, and published by Ethan Cheung Wang as part of the open Erd\H{o}s Problem \#677 four-zone phase-plane research program (Version~1.2, December~15, 2026). In accordance with transparent AI research standards, Astra~6.3 contributed the initial geometric reduction blueprint connecting the folded plane models to the December~2026 effective Mordell theorems stated by L.~Alp\"oge, and Gemini assisted with independent symbolic/PARI-GP verification, pure-\texttt{Init} Lean~4.14.0 formalization, and manuscript assembly. All mathematical proofs, external log checks, and machine-verified certificates were independently executed and audited prior to release.
 
 \begingroup\sloppy\begin{thebibliography}{9}
 
 \bibitem{MordellPlaneCurves}
-L.~Alpoge, A.~Sutherland et al.\ (MIT Lean Effective Mordell Project~11),
-\emph{MordellPlaneCurves.lean} and five-kernel verification log \emph{MordellPlaneCurvesProved.judge.log} (2026-12-12),
+L.~Alp\"oge (theorem statements, 7 December 2026); anonymous Claude-assisted contributor \texttt{alpoge-anon-claude} (Lean~4 proof \emph{MordellPlaneCurves.lean}, \texttt{project-11}); verified across five Lean~4 kernels by A.~Sutherland (\emph{MordellPlaneCurvesProved.judge.log}, 2026-12-12; Sutherland checked the proofs and did not author them),
 \url{https://math.mit.edu/~drew/alpoge-anon-claude/project-11/index.html#MordellPlaneCurvesProved}.
 
 \bibitem{EffectiveMordellSharp}
-L.~Alpoge, A.~Sutherland et al.\ (MIT Lean Effective Mordell Project~03),
-\emph{EffectiveMordellSharp.lean} and five-kernel verification log \emph{EffectiveMordellSharpProvedA.judge.log} (2026-12-13),
+L.~Alp\"oge (theorem statements, 7 December 2026); anonymous Claude-assisted contributor \texttt{alpoge-anon-claude} (Lean~4 proof \emph{EffectiveMordellSharp.lean}, \texttt{project-03}); verified across five Lean~4 kernels by A.~Sutherland (\emph{EffectiveMordellSharpProvedA.judge.log}, 2026-12-13; Sutherland checked the proofs and did not author them),
 \url{https://math.mit.edu/~drew/alpoge-anon-claude/project-03/index.html#EffectiveMordellSharpProvedA}.
 
 \bibitem{FultonCurves}
